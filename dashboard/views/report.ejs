@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scan Report</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' }</script>
+  <link rel="stylesheet" href="/css/style2.css" />
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+  <script src="/js/app.js"></script>
+
+  <header class="border-b border-slate-200 dark:border-slate-800">
+    <div class="mx-auto max-w-5xl px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="/" class="font-semibold">Security Scanner</a>
+        <span class="text-slate-500">/</span>
+        <a href="/history" class="text-sm text-slate-600 dark:text-slate-300 underline">History</a>
+      </div>
+      <button onclick="toggleTheme()" class="text-sm px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900">🌙 / ☀️</button>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 py-8 space-y-6">
+    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="text-sm text-slate-500">Target</div>
+          <div class="text-lg font-semibold break-all"><%= result.url %></div>
+          <div class="text-xs text-slate-500 mt-1">Created: <%= new Date(result.createdAt).toLocaleString() %></div>
+          <div class="text-xs text-slate-500">Crawled: <%= result.meta?.crawledLinks || 0 %> • Tested: <%= result.meta?.testedTargets || 0 %></div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-sm text-slate-500">Security Score</div>
+            <div class="text-3xl font-bold"><%= result.score %><span class="text-base font-semibold text-slate-500">/100</span></div>
+          </div>
+          <div class="h-14 w-14 rounded-2xl flex items-center justify-center
+            <%= result.score >= 80 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : (result.score >= 50 ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' : 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200') %>">
+            <span class="font-bold"><%= result.score %></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <h2 class="font-semibold mb-3">TLS / SSL</h2>
+        <% if (!result.ssl.enabled) { %>
+          <div class="text-sm text-red-700 dark:text-red-200">❌ <%= result.ssl.error %></div>
+        <% } else { %>
+          <div class="text-sm">
+            <div>✅ Valid: <span class="<%= result.ssl.valid ? 'text-emerald-600' : 'text-red-600' %>"><%= result.ssl.valid %></span></div>
+            <div class="text-slate-600 dark:text-slate-300">Expires: <%= result.ssl.expires || '-' %></div>
+            <div class="text-slate-600 dark:text-slate-300">Protocol: <%= result.ssl.protocol || '-' %></div>
+            <div class="text-slate-600 dark:text-slate-300">Cipher: <%= result.ssl.cipher ? (result.ssl.cipher.name || JSON.stringify(result.ssl.cipher)) : '-' %></div>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <h2 class="font-semibold mb-3">HTTP Security Headers</h2>
+        <div class="text-xs text-slate-500 mb-2">Status code: <%= result.http?.statusCode %></div>
+        <ul class="space-y-2 text-sm">
+          <% const headers = result.http?.headers || {}; %>
+          <% Object.keys(headers).forEach((k) => { const h = headers[k]; %>
+            <li class="flex items-center justify-between gap-3">
+              <span class="font-medium break-all"><%= k %></span>
+              <% if (h.status === 'present') { %>
+                <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">present</span>
+              <% } else { %>
+                <span class="px-2 py-1 rounded-lg bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200">missing</span>
+              <% } %>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+      <h2 class="font-semibold mb-3">Vulnerability Checks (Heuristic)</h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4">
+          <div class="flex items-center justify-between">
+            <div class="font-medium">SQL Injection</div>
+            <% if (result.vulns?.sqli?.vulnerable) { %>
+              <span class="px-2 py-1 rounded-lg bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200">warning</span>
+            <% } else { %>
+              <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">no signal</span>
+            <% } %>
+          </div>
+          <% if (result.vulns?.sqli?.vulnerable) { %>
+            <div class="mt-2 text-xs text-slate-500">Findings: <%= result.vulns.sqli.findings.length %></div>
+            <details class="mt-2">
+              <summary class="cursor-pointer text-sm underline">View details</summary>
+              <ul class="mt-2 space-y-2 text-xs">
+                <% result.vulns.sqli.findings.slice(0, 10).forEach(f => { %>
+                  <li class="break-all">• <span class="font-semibold"><%= f.param %></span> — <%= f.indicator %><br/><span class="text-slate-500"><%= f.url %></span></li>
+                <% }) %>
+              </ul>
+              <% if (result.vulns.sqli.findings.length > 10) { %>
+                <div class="text-xs text-slate-500 mt-2">… only the first 10 findings are shown.</div>
+              <% } %>
+            </details>
+          <% } else { %>
+            <div class="mt-2 text-sm text-slate-600 dark:text-slate-300">No clear signal detected with the current basic payload set.</div>
+          <% } %>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4">
+          <div class="flex items-center justify-between">
+            <div class="font-medium">Reflected XSS</div>
+            <% if (result.vulns?.xss?.vulnerable) { %>
+              <span class="px-2 py-1 rounded-lg bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200">warning</span>
+            <% } else { %>
+              <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">no signal</span>
+            <% } %>
+          </div>
+          <% if (result.vulns?.xss?.vulnerable) { %>
+            <div class="mt-2 text-xs text-slate-500">Findings: <%= result.vulns.xss.findings.length %></div>
+            <details class="mt-2">
+              <summary class="cursor-pointer text-sm underline">View details</summary>
+              <ul class="mt-2 space-y-2 text-xs">
+                <% result.vulns.xss.findings.slice(0, 10).forEach(f => { %>
+                  <li class="break-all">• <span class="font-semibold"><%= f.param %></span> — <%= f.indicator %><br/><span class="text-slate-500"><%= f.url %></span></li>
+                <% }) %>
+              </ul>
+              <% if (result.vulns.xss.findings.length > 10) { %>
+                <div class="text-xs text-slate-500 mt-2">… only the first 10 findings are shown.</div>
+              <% } %>
+            </details>
+          <% } else { %>
+            <div class="mt-2 text-sm text-slate-600 dark:text-slate-300">No directly reflected payload was detected.</div>
+          <% } %>
+        </div>
+      </div>
+      <div class="mt-3 text-xs text-slate-500">
+        Note: These are heuristic checks intended for educational and portfolio-demo use. A production-grade scanner would require engines such as OWASP ZAP or Burp Suite with deeper rules and verification.
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+      <h2 class="font-semibold mb-3">Deductions</h2>
+      <% if (!result.deductions || result.deductions.length === 0) { %>
+        <div class="text-sm text-slate-600 dark:text-slate-300">None.</div>
+      <% } else { %>
+        <ul class="space-y-2 text-sm">
+          <% result.deductions.forEach(d => { %>
+            <li class="flex items-start justify-between gap-3">
+              <div>
+                <div class="font-medium"><%= d.item %></div>
+                <div class="text-xs text-slate-500"><%= d.reason %></div>
+              </div>
+              <div class="font-semibold text-red-600"><%= d.points %></div>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+      <h2 class="font-semibold mb-3">Recommendations</h2>
+      <div class="grid gap-3 md:grid-cols-2">
+        <% (result.recommendations || []).forEach(r => { %>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-medium"><%= r.title %></div>
+              <span class="text-xs px-2 py-1 rounded-lg
+                <%= r.severity === 'high' ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' %>">
+                <%= r.severity %>
+              </span>
+            </div>
+            <div class="text-sm text-slate-600 dark:text-slate-300 mt-2"><%= r.detail %></div>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

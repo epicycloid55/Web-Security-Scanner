@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Security Scanner</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+
+<script src="/js/app.js"></script>
+
+<!-- HEADER -->
+<header class="border-b border-slate-200 dark:border-slate-800">
+  <div class="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between">
+
+    <div class="flex items-center gap-3">
+      <div class="h-10 w-10 rounded-xl bg-slate-900 dark:bg-slate-100"></div>
+
+      <div>
+        <div class="font-semibold">Web Security Scanner</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400">
+          OWASP-style quick checks (educational)
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="/history"
+        class="text-sm px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900">
+        History
+      </a>
+
+      <button onclick="toggleTheme()"
+        class="text-sm px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900">
+        🌙 / ☀️
+      </button>
+    </div>
+
+  </div>
+</header>
+
+
+<!-- MAIN -->
+<main class="flex items-center justify-center px-6 py-20">
+
+  <div class="w-full max-w-xl text-center space-y-8">
+
+    <div class="space-y-3">
+      <h1 class="text-4xl font-bold tracking-tight">
+        Scan a website for security issues
+      </h1>
+
+      <p class="text-slate-600 dark:text-slate-300">
+        Analyze SSL/TLS, security headers, and heuristic indicators
+        for SQL injection and reflected XSS vulnerabilities.
+      </p>
+    </div>
+
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="rounded-xl border border-red-200 bg-red-50 text-red-800 px-4 py-3
+                  dark:bg-red-950 dark:border-red-900 dark:text-red-200 text-left">
+        <div class="font-semibold">Scan failed</div>
+        <div class="text-sm"><%= error %></div>
+      </div>
+    <% } %>
+
+
+    <!-- SCAN FORM -->
+    <form method="POST" action="/scan"
+      class="rounded-2xl border border-slate-200 dark:border-slate-800
+             bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4 text-left">
+
+      <label class="text-sm font-medium">Target URL</label>
+
+      <input
+        name="url"
+        required
+        placeholder="https://example.com"
+        class="w-full rounded-xl border border-slate-200 dark:border-slate-800
+               bg-transparent px-4 py-3 outline-none
+               focus:ring-2 focus:ring-slate-400"
+      />
+
+      <div class="flex items-center gap-3 pt-2">
+
+        <button
+          class="rounded-xl bg-slate-900 text-white
+                 dark:bg-slate-100 dark:text-slate-900
+                 px-5 py-3 font-medium hover:opacity-90">
+          Start Scan
+        </button>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          * Localhost/private targets are blocked (SSRF protection)
+        </p>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</main>
+
+
+<!-- FOOTER -->
+<footer class="border-t border-slate-200 dark:border-slate-800">
+  <div class="mx-auto max-w-6xl px-6 py-6 text-xs text-slate-500 dark:text-slate-400 text-center">
+    © Web Security Scanner • Epicycloid55
+  </div>
+</footer>
+
+</body>
+</html>
